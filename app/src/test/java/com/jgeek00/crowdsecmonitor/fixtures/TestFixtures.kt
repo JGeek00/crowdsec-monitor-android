@@ -384,6 +384,17 @@ object TestFixtures {
         "processes": []
     }"""
 
+    val apiStatusJsonWithNullLastSuccessfulSync: String get() = """{
+        "csLapi": {
+            "lapiConnected": false,
+            "lastSuccessfulSync": null,
+            "timestamp": "2026-07-24T10:00:00Z"
+        },
+        "csBouncer": { "available": true },
+        "csMonitorApi": { "version": "1.0.0" },
+        "processes": []
+    }"""
+
     val apiErrorJson: String get() = """{ "message": "Invalid request" }"""
 
     val apiErrorWithErrorsJson: String get() = """{ "errors": ["Field required", "Invalid value"] }"""

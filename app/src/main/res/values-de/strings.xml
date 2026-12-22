@@ -26,6 +26,7 @@
     <string name="connection_error">Verbindungsfehler</string>
     <string name="selected">Ausgewählt</string>
     <string name="connection_error_no_response">Der Server ist nicht erreichbar. Prüfe die Verbindungsdaten (IP oder Domain, Port, Pfad) und stelle sicher, dass der Server läuft.</string>
+    <string name="connection_error_decoding">Der Server hat geantwortet, aber seine Antwort konnte nicht interpretiert werden. Bitte stelle sicher, dass auf dem Server eine mit dieser App kompatible Version läuft.</string>
     <string name="connection_error_invalid_credentials">Die Anmeldung ist fehlgeschlagen. Die Zugangsdaten stimmen nicht. Prüfe Benutzername, Passwort oder Zugriffstoken.</string>
     <string name="connection_error_server">Der Server hat einen unerwarteten Fehler gemeldet (Code %d). Prüfe den Zustand des Servers und versuche es erneut.</string>
     <string name="connection_error_invalid_values">Mindestens einer der Verbindungswerte (Token, Benutzername oder Passwort) enthält ungültige Zeichen. Prüfe die Authentifizierung auf überzählige Leerzeichen, Zeilenumbrüche oder Sonderzeichen.</string>

@@ -22,7 +22,7 @@ data class ApiStatusResponseCSBouncer(
 @Serializable
 data class ApiStatusResponseCSLapi(
     val lapiConnected: Boolean,
-    val lastSuccessfulSync: String,
+    val lastSuccessfulSync: String? = null,
     val timestamp: String
 )
 

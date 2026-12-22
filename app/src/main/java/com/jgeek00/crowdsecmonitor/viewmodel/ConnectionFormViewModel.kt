@@ -247,6 +247,7 @@ class ConnectionFormViewModel @Inject constructor(
                         is HttpClientException.InvalidConnectionValues -> context.getString(R.string.connection_error_invalid_values)
                         is HttpClientException.HttpErrorWithMessage -> e.message
                         is HttpClientException.HttpError -> context.getString(R.string.connection_error_server, e.statusCode)
+                        is HttpClientException.DecodingError -> context.getString(R.string.connection_error_decoding)
                         else -> context.getString(R.string.connection_error_no_response)
                     }
                     connecting = false

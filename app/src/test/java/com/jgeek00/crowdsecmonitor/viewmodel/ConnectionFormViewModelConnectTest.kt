@@ -1,13 +1,17 @@
 package com.jgeek00.crowdsecmonitor.viewmodel
 
+import android.content.Context
 import com.jgeek00.crowdsecmonitor.MainDispatcherRule
+import com.jgeek00.crowdsecmonitor.R
 import com.jgeek00.crowdsecmonitor.data.repository.ServerRepository
 import com.jgeek00.crowdsecmonitor.fixtures.TestFixtures
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -99,6 +103,36 @@ class ConnectionFormViewModelConnectTest {
 
         assertFalse(result)
         assertTrue(badVm.connectionErrorAlert)
+    }
+
+    @Test
+    fun `connect shows decoding message on invalid response`() = runTest {
+        val context = mockk<Context> {
+            every { getString(R.string.connection_error_decoding) } returns "DECODING_ERROR_MESSAGE"
+            every { getString(R.string.connection_error_no_response) } returns "NO_RESPONSE_MESSAGE"
+        }
+        val decodingVm = ConnectionFormViewModel(context, repo)
+
+        mockWebServer.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{
+                "csLapi": "invalid",
+                "csBouncer": { "available": true },
+                "csMonitorApi": { "version": "1.0.0" },
+                "processes": []
+            }"""")
+        )
+
+        decodingVm.validateName("Test Server")
+        decodingVm.validateIpDomain("127.0.0.1")
+        decodingVm.validatePort(mockWebServer.port.toString())
+
+        val result = decodingVm.connect()
+        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+
+        assertFalse(result)
+        assertTrue(decodingVm.connectionErrorAlert)
+        assertEquals("DECODING_ERROR_MESSAGE", decodingVm.connectionErrorMessage)
     }
 
     @Test

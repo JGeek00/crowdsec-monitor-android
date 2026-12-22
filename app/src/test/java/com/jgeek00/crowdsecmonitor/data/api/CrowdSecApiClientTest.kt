@@ -11,6 +11,7 @@ import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -52,6 +53,17 @@ class CrowdSecApiClientTest {
         assertTrue(result.successful)
         assertEquals(200, result.statusCode)
         assertTrue(result.body.csLapi.lapiConnected)
+    }
+
+    @Test
+    fun `checkApiStatus decodes null lastSuccessfulSync`() = runTest {
+        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(TestFixtures.apiStatusJsonWithNullLastSuccessfulSync))
+
+        val result = apiClient.checkApiStatus()
+
+        assertTrue(result.successful)
+        assertEquals(200, result.statusCode)
+        assertNull(result.body.csLapi.lastSuccessfulSync)
     }
 
     @Test
