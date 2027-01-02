@@ -67,7 +67,6 @@ private fun generateShape(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun RoundedCornersListTile(
     index: Int,
