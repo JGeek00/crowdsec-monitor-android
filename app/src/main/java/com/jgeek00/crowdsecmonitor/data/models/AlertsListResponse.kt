@@ -37,7 +37,13 @@ data class AlertsListResponseAlert(
     @SerialName("events") val events: List<AlertEvent>,
     @SerialName("crowdsec_created_at") val crowdsecCreatedAt: String,
     @SerialName("start_at") val startAt: String,
-    @SerialName("stop_at") val stopAt: String
+    @SerialName("stop_at") val stopAt: String,
+    @SerialName("is_appsec") val isAppsec: Boolean? = null,
+    @SerialName("kind") val kind: String? = null,
+    @SerialName("appsec_rule") val appsecRule: String? = null,
+    @SerialName("appsec_uri") val appsecUri: String? = null,
+    @SerialName("appsec_host") val appsecHost: String? = null,
+    @SerialName("appsec_method") val appsecMethod: String? = null
 )
 
 @Serializable

@@ -18,7 +18,9 @@ data class StatisticsResponse(
 data class ActivityHistory(
     @SerialName("date") val date: String,
     @SerialName("amountAlerts") val amountAlerts: Int,
-    @SerialName("amountDecisions") val amountDecisions: Int
+    @SerialName("amountDecisions") val amountDecisions: Int,
+    @SerialName("amountAlertsAppsec") val amountAlertsAppsec: Int? = null,
+    @SerialName("amountAlertsLogs") val amountAlertsLogs: Int? = null
 )
 
 @Serializable

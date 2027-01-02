@@ -16,6 +16,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -43,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jgeek00.crowdsecmonitor.R
 import com.jgeek00.crowdsecmonitor.data.models.AlertDetailsEvent
+import com.jgeek00.crowdsecmonitor.data.models.AlertDetailsEventMeta
 import com.jgeek00.crowdsecmonitor.extensions.toFormattedDateTime
 import com.jgeek00.crowdsecmonitor.ui.components.RoundedCornersListTile
 
@@ -51,6 +54,115 @@ private val HttpStatusRed = Color(0xFFF44336)
 private val SshOrange = Color(0xFFFF9800)
 private val NetworkPurple = Color(0xFF9C27B0)
 private val GenericGray = Color(0xFF9E9E9E)
+
+data class AppSecEventFields(
+    val host: String? = null,
+    val uri: String? = null,
+    val method: String? = null,
+    val ruleName: String? = null,
+    val matchedZones: String? = null,
+    val message: String? = null
+)
+
+fun appSecEventFields(
+    meta: List<AlertDetailsEventMeta>,
+    fallbackMethod: String?,
+    fallbackHost: String?
+): AppSecEventFields {
+    fun firstNonEmpty(vararg keys: String): String? {
+        for (key in keys) {
+            val value = meta.firstOrNull { it.key == key }?.value?.firstOrNull { it.isNotEmpty() }
+            if (value != null) return value
+        }
+        return null
+    }
+
+    return AppSecEventFields(
+        host = firstNonEmpty("target_fqdn") ?: fallbackHost?.takeIf { it.isNotEmpty() },
+        uri = firstNonEmpty("uri", "target_uri"),
+        method = firstNonEmpty("method") ?: fallbackMethod?.takeIf { it.isNotEmpty() },
+        ruleName = firstNonEmpty("rule_name"),
+        matchedZones = firstNonEmpty("matched_zones"),
+        message = firstNonEmpty("message", "msg")
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun AppSecEventItem(
+    event: AlertDetailsEvent,
+    index: Int,
+    total: Int,
+    fallbackMethod: String? = null,
+    fallbackHost: String? = null
+) {
+    var showFullDetails by remember { mutableStateOf(false) }
+    val fields = appSecEventFields(event.meta, fallbackMethod, fallbackHost)
+
+    RoundedCornersListTile(
+        index = index,
+        totalItems = total,
+        onClick = { showFullDetails = true },
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (!fields.host.isNullOrEmpty()) {
+                Text(
+                    text = fields.host,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.End
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!fields.method.isNullOrEmpty() || !fields.uri.isNullOrEmpty()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (!fields.method.isNullOrEmpty()) {
+                            EventBadge(
+                                text = fields.method.uppercase(),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        if (!fields.uri.isNullOrEmpty()) {
+                            Text(
+                                text = fields.uri,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+                if (!fields.ruleName.isNullOrEmpty()) {
+                    EventMetaRow(icon = Icons.Rounded.Shield, text = fields.ruleName)
+                }
+                if (!fields.matchedZones.isNullOrEmpty()) {
+                    EventMetaRow(icon = Icons.Rounded.MyLocation, text = fields.matchedZones)
+                }
+                if (!fields.message.isNullOrEmpty()) {
+                    Text(
+                        text = fields.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+    }
+
+    if (showFullDetails) {
+        EventFullDetailsSheet(event = event, onDismiss = { showFullDetails = false })
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable

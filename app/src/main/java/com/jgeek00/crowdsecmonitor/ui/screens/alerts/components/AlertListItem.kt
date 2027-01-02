@@ -146,6 +146,16 @@ private fun Content(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
+            if (alert.isAppsec == true) {
+                Text(
+                    text = stringResource(R.string.waf),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+            }
             if (parts.name.isNotBlank()) {
                 Text(
                     text = parts.author,

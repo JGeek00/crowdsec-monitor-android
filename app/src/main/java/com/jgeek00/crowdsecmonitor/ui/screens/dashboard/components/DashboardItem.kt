@@ -27,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.jgeek00.crowdsecmonitor.R
 import com.jgeek00.crowdsecmonitor.constants.Enums
 import com.jgeek00.crowdsecmonitor.ui.components.toFlagEmoji
 import uk.co.bocajsolutions.cardshape.Shape
@@ -34,6 +36,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalLocale
 import com.jgeek00.crowdsecmonitor.ui.components.RoundedCornersListTile
+import com.jgeek00.crowdsecmonitor.utils.isAppSecScenario
 import com.jgeek00.crowdsecmonitor.utils.parseScenario
 import com.jgeek00.crowdsecmonitor.ui.theme.LocalDarkTheme
 
@@ -119,6 +122,29 @@ fun DashboardItem(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
+                                val showWafPill = isAppSecScenario(label)
+                                if (showWafPill) {
+                                    Text(
+                                        text = stringResource(R.string.waf),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier
+                                            .clip(
+                                                RoundedCornerShape(
+                                                    topStart = 20.dp,
+                                                    bottomStart = 20.dp,
+                                                    topEnd = 0.dp,
+                                                    bottomEnd = 0.dp
+                                                )
+                                            )
+                                            .background(MaterialTheme.colorScheme.primary)
+                                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                    Spacer(Modifier.width(2.dp))
+                                }
                                 Text(
                                     text = type,
                                     style = MaterialTheme.typography.bodySmall,
@@ -127,7 +153,18 @@ fun DashboardItem(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(20.dp))
+                                        .clip(
+                                            if (showWafPill) {
+                                                RoundedCornerShape(
+                                                    topStart = 0.dp,
+                                                    bottomStart = 0.dp,
+                                                    topEnd = 20.dp,
+                                                    bottomEnd = 20.dp
+                                                )
+                                            } else {
+                                                RoundedCornerShape(20.dp)
+                                            }
+                                        )
                                         .background(Color.Gray)
                                         .padding(horizontal = 8.dp, vertical = 2.dp)
                                 )

@@ -20,16 +20,26 @@ class AlertsApiClient internal constructor(private val httpClient: HttpClient) {
 
     suspend fun fetchAlerts(requestParams: AlertsRequest): HttpResponse<AlertsListResponse> {
         return try {
-            val countries = requestParams.filters.countries.ifEmpty { null }
-            val scenarios = requestParams.filters.scenarios.ifEmpty { null }
-            val ipOwners = requestParams.filters.ipOwners.ifEmpty { null }
-            val targets = requestParams.filters.targets.ifEmpty { null }
+            val filters = requestParams.filters
+            val countries = filters.countries.ifEmpty { null }
+            val scenarios = filters.scenarios.ifEmpty { null }
+            val ipOwners = filters.ipOwners.ifEmpty { null }
+            val targets = filters.targets.ifEmpty { null }
+            // alert_type takes precedence over is_appsec (mutually exclusive in API).
+            val alertType = filters.alertType?.wire
+            val isAppsec = if (filters.alertType != null) null else filters.isAppsec
+            val appsecRule = filters.appsecRule?.takeIf { it.isNotEmpty() }
+            val appsecHost = filters.appsecHost?.takeIf { it.isNotEmpty() }
 
             val response = service.fetchAlerts(
                 countries = countries,
                 scenarios = scenarios,
                 ipOwners = ipOwners,
                 targets = targets,
+                alertType = alertType,
+                isAppsec = isAppsec,
+                appsecRule = appsecRule,
+                appsecHost = appsecHost,
                 offset = requestParams.pagination.offset,
                 limit = requestParams.pagination.limit
             )
@@ -95,8 +105,12 @@ class AlertsApiClient internal constructor(private val httpClient: HttpClient) {
         suspend fun fetchAlerts(
             @Query("country") countries: List<String>?,
             @Query("scenario") scenarios: List<String>?,
-            @Query("ipOwner") ipOwners: List<String>?,
+            @Query("ip_owner") ipOwners: List<String>?,
             @Query("target") targets: List<String>?,
+            @Query("alert_type") alertType: String?,
+            @Query("is_appsec") isAppsec: Boolean?,
+            @Query("appsec_rule") appsecRule: String?,
+            @Query("appsec_host") appsecHost: String?,
             @Query("offset") offset: Int,
             @Query("limit") limit: Int
         ): Response<AlertsListResponse>

@@ -305,4 +305,65 @@ class AlertsListViewModelTest {
         assertEquals(listOf("FR"), vm.filters.countries)
         coVerify(exactly = 2) { alertsClient.fetchAlerts(any()) }
     }
+
+    // ── AppSec / WAF (android-appsec-waf-port, S3) ────────────────
+
+    private fun emptyAlertsResponse(): HttpResponse<AlertsListResponse> = HttpResponse(
+        successful = true, statusCode = 200,
+        body = AlertsListResponse(
+            AlertsListResponseFiltering(emptyList(), emptyList(), emptyList(), emptyList()),
+            emptyList(),
+            AlertsListResponsePagination(0, 0, 0)
+        )
+    )
+
+    @Test
+    fun alertTypeDraftNotAppliedUntilApply() = runTest {
+        val (sm, _, alertsClient) = mockEnvironment()
+        val captured = slot<AlertsRequest>()
+        coEvery { alertsClient.fetchAlerts(capture(captured)) } returns emptyAlertsResponse()
+        val vm = AlertsListViewModel(sm)
+        advanceUntilIdle()
+
+        vm.updateFilters(vm.filters.copy(alertType = AlertTypeFilter.APPSEC, isAppsec = true))
+        advanceUntilIdle()
+
+        assertEquals(AlertTypeFilter.APPSEC, vm.filters.alertType)
+        assertEquals(true, vm.filters.isAppsec)
+        assertNull(vm.requestParams.filters.alertType)
+        assertNull(vm.requestParams.filters.isAppsec)
+        coVerify(exactly = 1) { alertsClient.fetchAlerts(any()) }
+
+        vm.applyFilters()
+        advanceUntilIdle()
+
+        assertEquals(AlertTypeFilter.APPSEC, vm.requestParams.filters.alertType)
+        assertEquals(true, vm.requestParams.filters.isAppsec)
+        assertEquals(AlertTypeFilter.APPSEC, captured.captured.filters.alertType)
+        coVerify(exactly = 2) { alertsClient.fetchAlerts(any()) }
+    }
+
+    @Test
+    fun resetFiltersClearsAlertType() = runTest {
+        val (sm, _, alertsClient) = mockEnvironment()
+        val captured = slot<AlertsRequest>()
+        coEvery { alertsClient.fetchAlerts(capture(captured)) } returns emptyAlertsResponse()
+        val vm = AlertsListViewModel(sm)
+        advanceUntilIdle()
+
+        vm.updateFilters(vm.filters.copy(alertType = AlertTypeFilter.LOGS, isAppsec = true))
+        vm.applyFilters()
+        advanceUntilIdle()
+        assertEquals(AlertTypeFilter.LOGS, vm.requestParams.filters.alertType)
+
+        vm.resetFilters()
+        advanceUntilIdle()
+
+        assertNull(vm.filters.alertType)
+        assertNull(vm.filters.isAppsec)
+        assertNull(vm.requestParams.filters.alertType)
+        assertNull(vm.requestParams.filters.isAppsec)
+        assertNull(captured.captured.filters.alertType)
+        coVerify(exactly = 3) { alertsClient.fetchAlerts(any()) }
+    }
 }

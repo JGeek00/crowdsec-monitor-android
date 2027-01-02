@@ -490,4 +490,15 @@
     <string name="no_configuration_values">Sin valores de configuración</string>
     <string name="common_yes">Sí</string>
     <string name="common_no">No</string>
+    <string name="alert_type">Tipo de alerta</string>
+    <string name="all">Todas</string>
+    <string name="waf_only">Solo WAF</string>
+    <string name="non_waf">No WAF</string>
+    <string name="log_alerts">Alertas de logs</string>
+    <string name="waf_alerts">Alertas WAF</string>
+    <string name="appsec">AppSec</string>
+    <string name="bot_detection">Detección de bots</string>
+    <string name="rule">Regla</string>
+    <string name="uri">URI</string>
+    <string name="waf">WAF</string>
 </resources>

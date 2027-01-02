@@ -49,8 +49,11 @@ import com.jgeek00.crowdsecmonitor.ui.components.CountryFlag
 import com.jgeek00.crowdsecmonitor.ui.components.ListItemContent
 import com.jgeek00.crowdsecmonitor.ui.components.RoundedCornersListTile
 import com.jgeek00.crowdsecmonitor.ui.components.SectionHeader
+import com.jgeek00.crowdsecmonitor.ui.screens.alerts.components.event.AppSecEventItem
 import com.jgeek00.crowdsecmonitor.ui.screens.alerts.components.event.EventItem
 import com.jgeek00.crowdsecmonitor.ui.screens.decisions.components.DecisionListItem
+import com.jgeek00.crowdsecmonitor.utils.AlertKindDisplay
+import com.jgeek00.crowdsecmonitor.utils.displayAlertKind
 import com.jgeek00.crowdsecmonitor.utils.parseScenario
 import com.jgeek00.crowdsecmonitor.utils.reverseGeocode
 
@@ -123,7 +126,7 @@ fun AlertDetailsContent(
                     add(Unit) // link row always present
                     if (data.scenarioVersion.isNotBlank()) add(Unit)
                     add(Unit) // capacity
-                    add(Unit) // leakspeed
+                    if (data.leakspeed.isNotEmpty()) add(Unit)
                 }.size
 
                 var idx = 0
@@ -199,14 +202,57 @@ fun AlertDetailsContent(
                 }
                 idx++
 
-                RoundedCornersListTile(
-                    index = idx,
-                    totalItems = scenarioGroupSize,
-                ) {
-                    ListItemContent(
-                        headlineText = stringResource(R.string.leakspeed),
-                        subHeadlineText = data.leakspeed
-                    )
+                if (data.leakspeed.isNotEmpty()) {
+                    RoundedCornersListTile(
+                        index = idx,
+                        totalItems = scenarioGroupSize,
+                    ) {
+                        ListItemContent(
+                            headlineText = stringResource(R.string.leakspeed),
+                            subHeadlineText = data.leakspeed
+                        )
+                    }
+                }
+            }
+
+            val showAppSecSection = data.isAppsec == true ||
+                data.appsecRule != null || data.appsecUri != null ||
+                data.appsecHost != null || data.appsecMethod != null
+            if (showAppSecSection) {
+                item {
+                    SectionHeader(text = stringResource(R.string.appsec))
+                }
+                item {
+                    val kindValue = data.kind?.takeIf { it.isNotEmpty() }
+                    val typeValue = kindValue?.let { kind ->
+                        when (val display = displayAlertKind(kind)) {
+                            AlertKindDisplay.Waf -> stringResource(R.string.waf)
+                            AlertKindDisplay.BotDetection -> stringResource(R.string.bot_detection)
+                            AlertKindDisplay.Capi -> "CAPI"
+                            AlertKindDisplay.Papi -> "PAPI"
+                            AlertKindDisplay.CrowdSec -> "CrowdSec"
+                            is AlertKindDisplay.Raw -> display.value
+                        }
+                    }
+                    val appSecRows = buildList {
+                        if (!typeValue.isNullOrEmpty()) add(stringResource(R.string.type) to typeValue)
+                        if (!data.appsecRule.isNullOrEmpty()) add(stringResource(R.string.rule) to data.appsecRule)
+                        if (!data.appsecMethod.isNullOrEmpty()) add(stringResource(R.string.method) to data.appsecMethod)
+                        if (!data.appsecUri.isNullOrEmpty()) add(stringResource(R.string.uri) to data.appsecUri)
+                        if (!data.appsecHost.isNullOrEmpty()) add(stringResource(R.string.field_host) to data.appsecHost)
+                    }
+
+                    appSecRows.forEachIndexed { rowIdx, (label, value) ->
+                        RoundedCornersListTile(
+                            index = rowIdx,
+                            totalItems = appSecRows.size,
+                        ) {
+                            ListItemContent(
+                                headlineText = label,
+                                subHeadlineText = value
+                            )
+                        }
+                    }
                 }
             }
 
@@ -314,11 +360,21 @@ fun AlertDetailsContent(
                 }
                 items(data.events.size) { index ->
                     val event = data.events[index]
-                    EventItem(
-                        event = event,
-                        index = index,
-                        total = data.events.size
-                    )
+                    if (data.isAppsec == true) {
+                        AppSecEventItem(
+                            event = event,
+                            index = index,
+                            total = data.events.size,
+                            fallbackMethod = data.appsecMethod,
+                            fallbackHost = data.appsecHost
+                        )
+                    } else {
+                        EventItem(
+                            event = event,
+                            index = index,
+                            total = data.events.size
+                        )
+                    }
                 }
             }
 

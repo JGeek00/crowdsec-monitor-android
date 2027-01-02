@@ -23,6 +23,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
@@ -47,6 +50,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.jgeek00.crowdsecmonitor.R
+import com.jgeek00.crowdsecmonitor.data.models.AlertTypeFilter
 import com.jgeek00.crowdsecmonitor.data.models.AlertsRequestFilters
 import com.jgeek00.crowdsecmonitor.data.models.LoadingResult
 import com.jgeek00.crowdsecmonitor.ui.components.CountryFlag
@@ -219,6 +223,11 @@ fun AlertsFiltersSheet(
                         filters = viewModel.filters,
                         enabled = availableData != null,
                         onNavigateTo = { navigateTo(it) },
+                        onAlertTypeChange = { alertType ->
+                            viewModel.updateFilters(
+                                viewModel.filters.copy(alertType = alertType, isAppsec = null)
+                            )
+                        },
                     )
 
                     FilterScreen.Scenarios -> MultiSelectFilterContent(
@@ -259,18 +268,45 @@ fun AlertsFiltersSheet(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainFilterContent(
     filters: AlertsRequestFilters,
     enabled: Boolean,
     onNavigateTo: (FilterScreen) -> Unit,
+    onAlertTypeChange: (AlertTypeFilter) -> Unit,
 ) {
+    val alertTypeOptions = listOf(
+        AlertTypeFilter.ALL to stringResource(R.string.all),
+        AlertTypeFilter.APPSEC to stringResource(R.string.waf_only),
+        AlertTypeFilter.LOGS to stringResource(R.string.non_waf)
+    )
+    val selectedAlertType = filters.alertType ?: AlertTypeFilter.ALL
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .padding(bottom = 24.dp)
     ) {
+        Text(
+            text = stringResource(R.string.alert_type),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            alertTypeOptions.forEachIndexed { index, (option, label) ->
+                SegmentedButton(
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = alertTypeOptions.size),
+                    onClick = { onAlertTypeChange(option) },
+                    selected = selectedAlertType == option,
+                    enabled = enabled
+                ) {
+                    Text(label)
+                }
+            }
+        }
+        Spacer(modifier = Modifier.size(16.dp))
 
         FilterRow(
             index = 0,

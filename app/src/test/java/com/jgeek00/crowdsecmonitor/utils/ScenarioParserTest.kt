@@ -1,6 +1,8 @@
 package com.jgeek00.crowdsecmonitor.utils
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScenarioParserTest {
@@ -45,5 +47,47 @@ class ScenarioParserTest {
         val result = parseScenario("author/")
         assertEquals("author", result.author)
         assertEquals("", result.name)
+    }
+
+    // ── AppSec / WAF (android-appsec-waf-port, S7) ────────────────
+
+    @Test
+    fun isAppSecScenarioDetectsAppsecAndVpatchMarkers() {
+        assertTrue(isAppSecScenario("crowdsecurity/appsec-generic"))
+        assertTrue(isAppSecScenario("crowdsecurity/vpatch-env-access"))
+        assertTrue(isAppSecScenario("crowdsecurity/vpatch-rule"))
+        assertTrue(isAppSecScenario("CrowdSecurity/APPSEC-Generic"))
+        assertTrue(isAppSecScenario("CrowdSecurity/VPATCH-Env-Access"))
+        assertTrue(isAppSecScenario("appsec-foo"))
+        assertTrue(isAppSecScenario("vpatch-bar"))
+    }
+
+    @Test
+    fun isAppSecScenarioRejectsNonAppSecScenarios() {
+        assertFalse(isAppSecScenario("crowdsecurity/ssh-bf"))
+        assertFalse(isAppSecScenario("crowdsecurity/http-bf"))
+        assertFalse(isAppSecScenario("crowdsecurity/bad-user-agent"))
+        assertFalse(isAppSecScenario(""))
+    }
+
+    @Test
+    fun displayAlertKindMapsKnownKinds() {
+        assertEquals(AlertKindDisplay.Waf, displayAlertKind("waf"))
+        assertEquals(AlertKindDisplay.Waf, displayAlertKind("WAF"))
+        assertEquals(AlertKindDisplay.Capi, displayAlertKind("capi"))
+        assertEquals(AlertKindDisplay.Capi, displayAlertKind("CAPI"))
+        assertEquals(AlertKindDisplay.Papi, displayAlertKind("papi"))
+        assertEquals(AlertKindDisplay.Papi, displayAlertKind("PAPI"))
+        assertEquals(AlertKindDisplay.CrowdSec, displayAlertKind("crowdsec"))
+        assertEquals(AlertKindDisplay.CrowdSec, displayAlertKind("CROWDSEC"))
+        assertEquals(AlertKindDisplay.BotDetection, displayAlertKind("bot-detection"))
+        assertEquals(AlertKindDisplay.BotDetection, displayAlertKind("BOT-DETECTION"))
+    }
+
+    @Test
+    fun displayAlertKindUnknownPassthrough() {
+        assertEquals(AlertKindDisplay.Raw("unknown-kind"), displayAlertKind("unknown-kind"))
+        assertEquals(AlertKindDisplay.Raw("Custom-Kind"), displayAlertKind("Custom-Kind"))
+        assertEquals(AlertKindDisplay.Raw(""), displayAlertKind(""))
     }
 }

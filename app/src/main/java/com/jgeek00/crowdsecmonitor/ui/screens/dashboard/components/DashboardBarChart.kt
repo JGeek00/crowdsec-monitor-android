@@ -43,6 +43,23 @@ import java.time.LocalDate
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
 
+data class AlertBarSegments(val logs: Int, val waf: Int)
+
+fun alertBarSegments(entry: ActivityHistory): AlertBarSegments {
+    val total = entry.amountAlerts
+    val appsec = entry.amountAlertsAppsec
+    val logsCount = entry.amountAlertsLogs
+    return if (appsec != null) {
+        val waf = appsec.coerceIn(0, total)
+        AlertBarSegments(logs = total - waf, waf = waf)
+    } else if (logsCount != null) {
+        val logs = logsCount.coerceIn(0, total)
+        AlertBarSegments(logs = logs, waf = total - logs)
+    } else {
+        AlertBarSegments(logs = total, waf = 0)
+    }
+}
+
 private val alertColor = Color(0xFFFF9800)
 private val decisionColor = Color(0xFFF44336)
 
@@ -52,8 +69,9 @@ fun DashboardBarChart(activityHistory: List<ActivityHistory>) {
 
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
     val labelTextStyle = TextStyle(color = onSurfaceVariant, fontSize = 11.sp)
+    val wafColor = MaterialTheme.colorScheme.primary
 
-    val bars = remember(activityHistory) {
+    val bars = remember(activityHistory, wafColor) {
         activityHistory.takeLast(7).map { entry ->
             val dayLabel = try {
                 LocalDate.parse(entry.date)
@@ -62,16 +80,21 @@ fun DashboardBarChart(activityHistory: List<ActivityHistory>) {
             } catch (_: Exception) {
                 entry.date.takeLast(2)
             }
+            val segments = alertBarSegments(entry)
             Bars(
                 label = dayLabel,
                 values = listOf(
                     Bars.Data(
-                        value = entry.amountAlerts.toDouble(),
+                        value = entry.amountDecisions.toDouble(),
+                        color = SolidColor(decisionColor)
+                    ),
+                    Bars.Data(
+                        value = segments.logs.toDouble(),
                         color = SolidColor(alertColor)
                     ),
                     Bars.Data(
-                        value = entry.amountDecisions.toDouble(),
-                        color = SolidColor(decisionColor)
+                        value = segments.waf.toDouble(),
+                        color = SolidColor(wafColor)
                     )
                 )
             )
@@ -81,8 +104,9 @@ fun DashboardBarChart(activityHistory: List<ActivityHistory>) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                LegendItem(color = alertColor, label = stringResource(R.string.alerts))
                 LegendItem(color = decisionColor, label = stringResource(R.string.decisions))
+                LegendItem(color = alertColor, label = stringResource(R.string.log_alerts))
+                LegendItem(color = wafColor, label = stringResource(R.string.waf_alerts))
             }
 
             Spacer(modifier = Modifier.height(16.dp))
