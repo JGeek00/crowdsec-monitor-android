@@ -1,13 +1,17 @@
 package com.jgeek00.crowdsecmonitor.ui.components.connectionForm
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -359,7 +363,31 @@ fun ConnectionForm(
         AlertDialog(
             onDismissRequest = { viewModel.connectionErrorAlert = false },
             title = { Text(stringResource(R.string.connection_error)) },
-            text = { Text(viewModel.connectionErrorMessage) },
+            text = {
+                Column {
+                    Text(viewModel.connectionErrorMessage)
+                    if (viewModel.connectionErrorDetail.isNotBlank()) {
+                        var expanded by remember(viewModel.connectionErrorDetail) { mutableStateOf(false) }
+                        TextButton(onClick = { expanded = !expanded }) {
+                            Icon(
+                                imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                contentDescription = null
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(if (expanded) R.string.hide_details else R.string.show_details))
+                        }
+                        AnimatedVisibility(expanded) {
+                            SelectionContainer {
+                                Text(
+                                    text = viewModel.connectionErrorDetail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.heightIn(max = 160.dp).verticalScroll(rememberScrollState())
+                                )
+                            }
+                        }
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = { viewModel.connectionErrorAlert = false }) {
                     Text(stringResource(R.string.close))

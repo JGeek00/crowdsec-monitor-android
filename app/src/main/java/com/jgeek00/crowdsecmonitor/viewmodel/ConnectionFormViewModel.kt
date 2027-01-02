@@ -1,6 +1,8 @@
 package com.jgeek00.crowdsecmonitor.viewmodel
 
 import android.content.Context
+import java.util.Collections
+import java.util.IdentityHashMap
 import java.util.regex.Pattern
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -49,6 +51,7 @@ class ConnectionFormViewModel @Inject constructor(
 
     var connectionErrorAlert by mutableStateOf(false)
     var connectionErrorMessage by mutableStateOf("")
+    var connectionErrorDetail by mutableStateOf("")
     val customHeaders = mutableStateListOf<CustomHeaderState>()
 
     private fun updateEnabledStates(enabled: Boolean) {
@@ -194,6 +197,7 @@ class ConnectionFormViewModel @Inject constructor(
         updateEnabledStates(false)
         connectionErrorAlert = false
         connectionErrorMessage = ""
+        connectionErrorDetail = ""
 
         return withContext(Dispatchers.IO) {
             try {
@@ -242,6 +246,7 @@ class ConnectionFormViewModel @Inject constructor(
             } catch (e: HttpClientException) {
                 withContext(Dispatchers.Main) {
                     connectionErrorAlert = true
+                    connectionErrorDetail = e.detailText()
                     connectionErrorMessage = when (e) {
                         is HttpClientException.Unauthorized -> context.getString(R.string.connection_error_invalid_credentials)
                         is HttpClientException.InvalidConnectionValues -> context.getString(R.string.connection_error_invalid_values)
@@ -254,9 +259,10 @@ class ConnectionFormViewModel @Inject constructor(
                     updateEnabledStates(true)
                 }
                 false
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     connectionErrorAlert = true
+                    connectionErrorDetail = e.detailText()
                     connectionErrorMessage = context.getString(R.string.connection_error_no_response)
                     connecting = false
                     updateEnabledStates(true)
@@ -283,5 +289,19 @@ class ConnectionFormViewModel @Inject constructor(
         connecting = false
         updateEnabledStates(true)
         connectionErrorAlert = false
+        connectionErrorDetail = ""
+    }
+
+    private fun Throwable.detailText(): String {
+        val visited = Collections.newSetFromMap(IdentityHashMap<Throwable, Boolean>())
+        val entries = mutableListOf<String>()
+        var current: Throwable? = this
+        while (current != null && visited.add(current)) {
+            val label = current.javaClass.simpleName +
+                current.message?.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty()
+            entries += if (entries.isEmpty()) label else "Caused by: $label"
+            current = current.cause
+        }
+        return entries.joinToString("\n")
     }
 }

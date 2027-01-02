@@ -30,6 +30,8 @@
     <string name="connection_error_invalid_credentials">Die Anmeldung ist fehlgeschlagen. Die Zugangsdaten stimmen nicht. Prüfe Benutzername, Passwort oder Zugriffstoken.</string>
     <string name="connection_error_server">Der Server hat einen unerwarteten Fehler gemeldet (Code %d). Prüfe den Zustand des Servers und versuche es erneut.</string>
     <string name="connection_error_invalid_values">Mindestens einer der Verbindungswerte (Token, Benutzername oder Passwort) enthält ungültige Zeichen. Prüfe die Authentifizierung auf überzählige Leerzeichen, Zeilenumbrüche oder Sonderzeichen.</string>
+    <string name="show_details">Details anzeigen</string>
+    <string name="hide_details">Details ausblenden</string>
     <string name="settings">Einstellungen</string>
     <string name="home">Start</string>
     <string name="back">Zurück</string>
